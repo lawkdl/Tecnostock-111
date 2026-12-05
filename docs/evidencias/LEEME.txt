@@ -1,0 +1,1 @@
+Capturas de los casos de prueba de docs/casos_de_prueba.md (CP-01.png, CP-02.png, ...).
