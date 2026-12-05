@@ -6,11 +6,18 @@
  * ya sea de vuelta a login.php (con error) o a dashboard.php (éxito).
  */
 
-session_start();
+require_once __DIR__ . '/includes/seguridad.php';
 require_once __DIR__ . '/config/conexion.php';
 
 // Solo se acepta por POST; si alguien intenta acceder por GET, se rechaza.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: login.php');
+    exit;
+}
+
+// Protección CSRF: el formulario de login.php trae un token secreto de sesión.
+if (!csrf_validar()) {
+    $_SESSION['error_login'] = MENSAJE_CSRF;
     header('Location: login.php');
     exit;
 }
@@ -58,8 +65,10 @@ if (!$credencialesValidas) {
 
 // --- Login exitoso ---------------------------------------------------------
 session_regenerate_id(true); // evita fijación de sesión
-$_SESSION['id_usuario']     = $usuario['id_usuario'];
-$_SESSION['nombre_usuario'] = $usuario['nombre'];
+unset($_SESSION['csrf_token']); // token nuevo para la sesión ya autenticada
+$_SESSION['id_usuario']       = $usuario['id_usuario'];
+$_SESSION['nombre_usuario']   = $usuario['nombre'];
+$_SESSION['ultima_actividad'] = time();
 
 header('Location: dashboard.php');
 exit;
