@@ -98,7 +98,7 @@ require __DIR__ . '/../includes/cabecera.php';
 
     <!-- Sección 2 -->
     <section class="card ts-seccion">
-        <div class="card-header">Precio e inventario <small>Para entradas y salidas usa el botón «Movimiento» del listado; corrige el stock aquí solo si hubo un error</small></div>
+        <div class="card-header">Precio e inventario <small>Si cambias el stock actual, la diferencia se registra como entrada o salida en el historial de movimientos</small></div>
         <div class="card-body">
             <div class="row">
                 <div class="col-md-4 mb-3">

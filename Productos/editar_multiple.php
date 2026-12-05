@@ -145,7 +145,7 @@ require __DIR__ . '/../includes/cabecera.php';
 
     <!-- Sección 2: una fila editable por producto -->
     <section class="card ts-seccion" aria-label="Productos a editar">
-        <div class="card-header">Datos de cada producto <small>Código y nombre no se pueden modificar. Para entradas y salidas usa «Movimiento»; corrige el stock aquí solo si hubo un error</small></div>
+        <div class="card-header">Datos de cada producto <small>Código y nombre no se pueden modificar. Si cambias el stock, la diferencia queda registrada como movimiento</small></div>
         <div class="table-responsive">
             <table class="table ts-tabla ts-tabla-edicion">
                 <thead>

@@ -4,11 +4,14 @@
  * Guarda los cambios hechos en editar_multiple.php.
  *
  * Igual que actualizar.php, ignora código y nombre (no se pueden modificar).
+ * Si cambia el stock, la diferencia se registra como movimiento
+ * (includes/ajuste_stock.php); el stock nunca se escribe directamente.
  * Todo ocurre en UNA transacción: o se actualizan todos los productos
  * enviados o no se actualiza ninguno.
  */
 require_once __DIR__ . '/../includes/verificar_sesion.php';
 require_once __DIR__ . '/../config/conexion.php';
+require_once __DIR__ . '/../includes/ajuste_stock.php';
 
 const MAX_ACTUALIZACION_MULTIPLE = 50;
 
@@ -120,17 +123,22 @@ try {
         'UPDATE producto
          SET descripcion  = :descripcion,
              precio       = :precio,
-             stock_actual = :stock_actual,
              stock_minimo = :stock_minimo,
              id_categoria = :id_categoria
          WHERE id_producto = :id'
     );
 
     foreach ($filas as $id => [$descripcion, $precio, $stockActual, $stockMinimo, $idCategoria]) {
+        // El stock no se escribe directo: la diferencia queda como movimiento.
+        $error = registrar_ajuste_stock($pdo, $id, (int)$stockActual, 'Ajuste desde la edición múltiple');
+        if ($error !== null) {
+            $pdo->rollBack();
+            volver_a_editar($ids, 'No se guardó ningún cambio. ' . $error);
+        }
+
         $update->execute([
             'descripcion'  => $descripcion,
             'precio'       => $precio,
-            'stock_actual' => $stockActual,
             'stock_minimo' => $stockMinimo,
             'id_categoria' => $idCategoria,
             'id'           => $id,
@@ -143,7 +151,9 @@ try {
         $pdo->rollBack();
     }
     error_log('[TecnoStock] Edición múltiple fallida: ' . $e->getMessage());
-    volver_a_editar($ids, 'No se pudieron guardar los cambios. No se modificó ningún producto.');
+    volver_a_editar($ids, $e->getCode() === '45000'
+        ? 'Stock insuficiente en uno de los productos. No se modificó ningún producto.'
+        : 'No se pudieron guardar los cambios. No se modificó ningún producto.');
 }
 
 $total = count($ids);

@@ -29,7 +29,7 @@ Construir una aplicación web sencilla, ejecutable en servidor local (XAMPP), qu
 
 | Actor | Responsabilidad |
 |---|---|
-| Encargado de inventario | Administra productos, categorías y movimientos de existencias. Es el único usuario del sistema. |
+| Encargado de inventario | Administra productos y movimientos de existencias, y clasifica los productos en las categorías cargadas en el sistema. Es el único usuario del sistema. |
 
 ## 5. Requerimientos funcionales
 
@@ -39,7 +39,7 @@ Construir una aplicación web sencilla, ejecutable en servidor local (XAMPP), qu
 | RF-02 | El sistema registra productos con código, nombre, categoría, descripción, precio, stock actual y stock mínimo. |
 | RF-03 | El sistema muestra el listado de productos. |
 | RF-04 | El sistema permite buscar productos por nombre, código o categoría. |
-| RF-05 | El sistema permite modificar precio, descripción, categoría y cantidades (stock actual y mínimo) de un producto. |
+| RF-05 | El sistema permite modificar precio, descripción, categoría y cantidades (stock actual y mínimo) de un producto. Un cambio del stock actual se registra como movimiento de ajuste (entrada o salida por la diferencia). |
 | RF-06 | El sistema permite desactivar (y reactivar) productos que ya no se comercializan. |
 | RF-07 | El sistema registra entradas y salidas de existencias. |
 | RF-08 | El sistema muestra una alerta cuando el stock actual es menor que el stock mínimo. |
@@ -90,6 +90,7 @@ Decisiones de interpretación:
 - La cantidad de un movimiento debe ser **mayor que 0** (un movimiento de 0 unidades no tiene sentido de negocio).
 - Código y nombre del producto no se modifican después del registro, porque el caso solo permite modificar precio, descripción, categoría y cantidades.
 - No se registran movimientos sobre productos inactivos.
+- El stock nunca se escribe directamente. Al editar un producto (uno o varios), si el stock actual cambia, la diferencia se registra como entrada o salida con la observación «Ajuste desde la edición del producto» (`includes/ajuste_stock.php`); así todo cambio de stock tiene fecha, usuario y motivo en el historial, y los triggers siguen validando que no quede bajo cero.
 - En «Editar stock» el usuario escribe el stock final y el sistema registra la diferencia como una entrada (si sube) o una salida (si baja), con la observación indicada o «Ajuste de stock desde edición rápida». No se escribe el stock directamente: así el historial explica todos los cambios y los triggers siguen siendo la única forma de modificarlo. Los productos sin cambio se omiten y no se permite sobre productos inactivos.
 - En la edición múltiple, código y nombre siguen sin poder modificarse (igual que en la edición individual) y el guardado es de todo o nada: un error en cualquier fila cancela el cambio de todas.
 - La modificación masiva de stock se hace con movimientos (entrada o salida con la misma cantidad para cada producto) y no escribiendo un stock nuevo: así cada cambio queda en el historial con fecha y usuario, y se respeta la regla de que el stock no baje de cero. Es una operación de todo o nada.
@@ -112,22 +113,22 @@ El script completo está en `database/tecnostock.sql`.
 
 ## 9. Matriz de trazabilidad
 
-| Requerimiento | Implementación |
-|---|---|
-| RF-01 | `login.php`, `procesar_login.php` |
-| RF-02 | `Productos/nuevo.php`, `Productos/guardar.php` |
-| RF-03, RF-04, RF-08 | `Productos/listar.php` (más el resumen de `dashboard.php`) |
-| RF-05 | `Productos/editar.php`, `Productos/actualizar.php` |
-| RF-06 | `Productos/cambiar_estado.php` (botón en `listar.php`) |
-| RF-07 | `movimientos/registrar.php`, `movimientos/guardar.php` + triggers de la BD |
-| RF-13 | `Productos/editar_stock.php`, `movimientos/guardar_ajuste.php` (transacción) + triggers de la BD, `assets/js/interfaz.js` |
-| RF-12 | `Productos/editar_multiple.php`, `Productos/actualizar_multiple.php` (transacción), casillas y botón «Editar seleccionados» en `Productos/listar.php` |
-| RF-11 | Casillas y barra de acción en `Productos/listar.php`, `movimientos/guardar_masivo.php` (transacción) + triggers de la BD, `assets/js/interfaz.js` |
-| RF-09 | `movimientos/historial.php` |
-| RF-10 | `logout.php`, `includes/verificar_sesion.php` |
-| RNF-02, RNF-04 | `config/conexion.php` (PDO), `procesar_login.php` |
-| RNF-03 | `assets/js/validaciones.js` + validaciones PHP en cada `guardar.php` / `actualizar.php` |
-| RNF-05 a RNF-08 | `includes/seguridad.php`, `includes/verificar_sesion.php`, `config/constantes.php`, `config/conexion.php` y el token CSRF en cada formulario POST |
-| RNF-09 a RNF-13 | `includes/cabecera.php`, `navbar.php`, `pie.php`, `assets/css/estilos.css`, `assets/js/tema.js`, `assets/js/interfaz.js` |
-| RNF-14 a RNF-16 | `database/tecnostock.sql`, `assets/js/validaciones.js`, estructura de carpetas |
-| RN-01 a RN-06 | Ver sección 7 |
+| Requerimiento | Implementación | Caso de prueba |
+|---|---|---|
+| RF-01 | `login.php`, `procesar_login.php` | CP-01, CP-02 |
+| RF-02 | `Productos/nuevo.php`, `Productos/guardar.php` | CP-04, CP-05, CP-06, CP-07 |
+| RF-03, RF-04, RF-08 | `Productos/listar.php` (más el resumen de `dashboard.php`) | CP-08, CP-11, CP-12 |
+| RF-05 | `Productos/editar.php`, `Productos/actualizar.php`, `includes/ajuste_stock.php` | CP-09 |
+| RF-06 | `Productos/cambiar_estado.php` (botón en `listar.php`) | CP-10 |
+| RF-07 | `movimientos/registrar.php`, `movimientos/guardar.php` + triggers de la BD | CP-11, CP-12, CP-13 |
+| RF-09 | `movimientos/historial.php` | CP-14 |
+| RF-10 | `logout.php`, `includes/verificar_sesion.php` | CP-03 |
+| RF-11 | Casillas y barra de acción en `Productos/listar.php`, `movimientos/guardar_masivo.php` (transacción) + triggers de la BD, `assets/js/interfaz.js` | Funcionalidad adicional, revisión manual |
+| RF-12 | `Productos/editar_multiple.php`, `Productos/actualizar_multiple.php` (transacción), `includes/ajuste_stock.php` | Funcionalidad adicional, revisión manual |
+| RF-13 | `Productos/editar_stock.php`, `movimientos/guardar_ajuste.php` (transacción) + triggers de la BD, `assets/js/interfaz.js` | Funcionalidad adicional, revisión manual |
+| RNF-02, RNF-04 | `config/conexion.php` (PDO), `procesar_login.php` | CP-01, CP-02 |
+| RNF-03 | `assets/js/validaciones.js` + validaciones PHP en cada `guardar.php` / `actualizar.php` | CP-06, CP-07 |
+| RNF-05 a RNF-08 | `includes/seguridad.php`, `includes/verificar_sesion.php`, `config/constantes.php`, `config/conexion.php` y el token CSRF en cada formulario POST | CP-03 |
+| RNF-09 a RNF-13 | `includes/cabecera.php`, `navbar.php`, `pie.php`, `assets/css/estilos.css`, `assets/js/tema.js`, `assets/js/interfaz.js` | Revisión visual |
+| RNF-14 a RNF-16 | `database/tecnostock.sql`, `assets/js/validaciones.js`, estructura de carpetas | CP-13, CP-15 |
+| RN-01 a RN-06 | Ver sección 7 | Ver «Relación con las reglas de negocio» en `casos_de_prueba.md` |

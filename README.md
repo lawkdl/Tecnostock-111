@@ -8,7 +8,7 @@ Aplicación web para gestionar el catálogo de productos de TecnoStock y control
 
 - Inicio y cierre de sesión (contraseñas con hash, cierre automático tras 30 minutos sin actividad).
 - Panel de inicio con indicadores, productos con stock bajo y últimos movimientos.
-- Registro, edición, búsqueda y desactivación de productos.
+- Registro, edición, búsqueda y desactivación de productos. Si al editar se cambia el stock, la diferencia queda registrada como movimiento: el stock nunca se escribe sin dejar rastro en el historial.
 - Registro de entradas y salidas con actualización automática del stock.
 - Selección múltiple con casillas: edición simultánea de varios productos y movimiento masivo (la misma entrada o salida en todos). Incluye «Editar stock», una pantalla rápida para dejar cada producto en el stock deseado (la diferencia queda como movimiento en el historial). Todas son operaciones de todo o nada.
 - Alerta visual de stock bajo (stock actual menor que el mínimo).
@@ -41,7 +41,7 @@ Aplicación web para gestionar el catálogo de productos de TecnoStock y control
 ```
 tecnostock/
 ├── config/            conexion.php (PDO), constantes.php
-├── includes/          seguridad.php, verificar_sesion.php, cabecera.php, navbar.php, pie.php
+├── includes/          seguridad.php, verificar_sesion.php, ajuste_stock.php, cabecera.php, navbar.php, pie.php
 ├── Productos/         listar, nuevo, guardar, editar, actualizar, editar_multiple, actualizar_multiple, editar_stock, cambiar_estado
 ├── movimientos/       registrar, guardar, guardar_masivo, guardar_ajuste, historial
 ├── assets/css/        estilos.css (estilos propios y variables de color)

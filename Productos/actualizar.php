@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/verificar_sesion.php';
 require_once __DIR__ . '/../config/conexion.php';
+require_once __DIR__ . '/../includes/ajuste_stock.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: listar.php');
@@ -52,24 +53,49 @@ if (!empty($errores)) {
     exit;
 }
 
-$stmt = $pdo->prepare(
-    'UPDATE producto
-     SET descripcion  = :descripcion,
-         precio       = :precio,
-         stock_actual = :stock_actual,
-         stock_minimo = :stock_minimo,
-         id_categoria = :id_categoria
-     WHERE id_producto = :id'
-);
-$stmt->execute([
-    'descripcion'  => $descripcion,
-    'precio'       => $precio,
-    'stock_actual' => $stockActual,
-    'stock_minimo' => $stockMinimo,
-    'id_categoria' => $idCategoria,
-    'id'           => $id,
-]);
+// El stock NO se escribe directamente: si cambió, la diferencia se registra
+// como movimiento (includes/ajuste_stock.php) para que el historial explique
+// cada cambio. Los demás campos se actualizan en la misma transacción.
+try {
+    $pdo->beginTransaction();
 
-$_SESSION['mensaje'] = 'Producto actualizado correctamente.';
+    $error = registrar_ajuste_stock($pdo, (int)$id, (int)$stockActual, 'Ajuste desde la edición del producto');
+    if ($error !== null) {
+        $pdo->rollBack();
+        $_SESSION['error_producto'] = $error . ' No se guardó ningún cambio.';
+        header('Location: editar.php?id=' . $id);
+        exit;
+    }
+
+    $stmt = $pdo->prepare(
+        'UPDATE producto
+         SET descripcion  = :descripcion,
+             precio       = :precio,
+             stock_minimo = :stock_minimo,
+             id_categoria = :id_categoria
+         WHERE id_producto = :id'
+    );
+    $stmt->execute([
+        'descripcion'  => $descripcion,
+        'precio'       => $precio,
+        'stock_minimo' => $stockMinimo,
+        'id_categoria' => $idCategoria,
+        'id'           => $id,
+    ]);
+
+    $pdo->commit();
+} catch (PDOException $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('[TecnoStock] Edición de producto fallida: ' . $e->getMessage());
+    $_SESSION['error_producto'] = $e->getCode() === '45000'
+        ? 'Stock insuficiente: el ajuste dejaría el stock por debajo de cero.'
+        : 'No se pudieron guardar los cambios. Intenta de nuevo.';
+    header('Location: editar.php?id=' . $id);
+    exit;
+}
+
+$_SESSION['mensaje'] = 'Producto actualizado correctamente. Si cambiaste el stock, el ajuste quedó registrado en el historial de movimientos.';
 header('Location: listar.php');
 exit;

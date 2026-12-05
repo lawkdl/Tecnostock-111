@@ -23,7 +23,7 @@ Los casos cubren el flujo crítico de la rúbrica (iniciar sesión; crear, consu
 
 | Dato | Valor |
 |---|---|
-| Fecha | 05-12-2026, entre 17:16 y 17:20 |
+| Fecha | 05-12-2026, entre 17:16 y 17:20 (CP-16 a las 20:18, después de agregar el registro de ajustes) |
 | Servidor | XAMPP local (Apache + MySQL/MariaDB), phpMyAdmin 5.2.1 |
 | Navegador | Chromium |
 | Base de datos | Recién importada desde `database/tecnostock.sql` antes del CP-01 (la importación terminó sin errores y dejó los stocks 30 / 1 / 40) |
@@ -50,6 +50,7 @@ Tipos de caso: **N** = flujo normal, **E** = error esperado, **L** = valor lími
 | CP-13 | E | Salida mayor al stock | Mouse M90 (stock 0): salida de 1 | Mensaje "Stock insuficiente..."; el stock sigue en 0 y no se crea el movimiento | OK – "Stock insuficiente: esa salida dejaría el stock por debajo de cero."; stock sigue en 0 y el historial no registra la salida | CP-13.png |
 | CP-14 | N | Historial de movimientos | Menú Movimientos | Cada movimiento muestra fecha y hora, producto, tipo, cantidad, observación y el usuario "Administrador TecnoStock" | OK – fecha y hora, producto, tipo, cantidad, usuario "Administrador TecnoStock" y observación, del más reciente al más antiguo | CP-14.png |
 | CP-15 | E | Integridad en la base de datos | En phpMyAdmin, pestaña SQL: `DELETE FROM producto WHERE codigo='AUD-001';` y luego `UPDATE producto SET stock_actual=-1 WHERE codigo='CAB-001';` | La primera falla por la clave foránea (un producto con movimientos no se elimina) y la segunda por la restricción `CHECK` (stock no negativo) | OK – DELETE: error #1451 (clave foránea); UPDATE: error #4025 (`chk_producto_stock_actual`) | CP-15a.png, CP-15b.png |
+| CP-16 | N | Cambio de stock desde Editar | Editar AUD-001 (stock 30) y cambiar el stock actual a 25 | Mensaje "Producto actualizado correctamente..."; el stock queda en 25 y en Movimientos aparece una salida de 5 con la observación "Ajuste desde la edición del producto" | OK – stock 30 → 25; en el historial aparece "Salida −5 · Ajuste desde la edición del producto" con el usuario Administrador TecnoStock | CP-16.png |
 
 ## Relación con las reglas de negocio
 
@@ -57,13 +58,13 @@ Tipos de caso: **N** = flujo normal, **E** = error esperado, **L** = valor lími
 |---|---|
 | 1. El código de producto no se repite | CP-05 |
 | 2. Precio, stock y cantidad no pueden ser negativos | CP-07, CP-15 |
-| 3. Todo movimiento registra fecha, tipo, cantidad, producto y usuario | CP-14 |
+| 3. Todo movimiento registra fecha, tipo, cantidad, producto y usuario | CP-14, CP-16 |
 | 4. Una salida no puede dejar el stock bajo cero | CP-12, CP-13 |
 | 5. Un producto con movimientos se desactiva, no se elimina | CP-10, CP-15 |
-| 6. El stock se actualiza automáticamente | CP-11, CP-12 |
+| 6. El stock se actualiza automáticamente | CP-11, CP-12, CP-16 |
 
 ## Resumen
 
 | Total de casos | OK | FALLA | Pendientes |
 |---|---|---|---|
-| 15 | 15 | 0 | 0 |
+| 16 | 16 | 0 | 0 |
