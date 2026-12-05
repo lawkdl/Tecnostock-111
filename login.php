@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/seguridad.php';
 
 // Si ya hay una sesión activa, no tiene sentido mostrar el login de nuevo
 if (isset($_SESSION['id_usuario'])) {
@@ -10,49 +10,57 @@ if (isset($_SESSION['id_usuario'])) {
 // Mensaje de error dejado por procesar_login.php (patrón Post/Redirect/Get)
 $error = $_SESSION['error_login'] ?? null;
 unset($_SESSION['error_login']);
+
+$tituloPagina = 'Iniciar sesión';
+$layout       = 'auth';
+require __DIR__ . '/includes/cabecera.php';
 ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar sesión - TecnoStock</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
 
-<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
-    <div class="card shadow-sm" style="width: 100%; max-width: 400px;">
-        <div class="card-body p-4">
-            <h3 class="text-center mb-1">TecnoStock</h3>
-            <p class="text-center text-muted mb-4">Sistema de Inventario</p>
+<div class="ts-tema-flotante">
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-alternar-tema aria-pressed="false">
+        <span data-tema-icono aria-hidden="true">🌙</span>
+        <span data-tema-texto>Modo oscuro</span>
+    </button>
+</div>
 
-            <?php if ($error): ?>
-                <div class="alert alert-danger" role="alert">
-                    <?= htmlspecialchars($error) ?>
-                </div>
-            <?php endif; ?>
+<div class="card">
+    <div class="card-body p-4">
+        <div class="text-center mb-4">
+            <span class="ts-logo mb-2" style="width:3rem;height:3rem;font-size:1.1rem;" aria-hidden="true">TS</span>
+            <h1 class="h3 mb-1">TecnoStock</h1>
+            <p class="text-body-secondary mb-0">Sistema de inventario · Inicia sesión para continuar</p>
+        </div>
 
-            <form action="procesar_login.php" method="POST" class="needs-validation" novalidate>
-                <div class="mb-3">
-                    <label for="correo" class="form-label">Correo electrónico</label>
-                    <input type="email" class="form-control" id="correo" name="correo" required autofocus>
-                    <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
-                </div>
+        <?php if ($error): ?>
+            <div class="alert alert-danger" role="alert">
+                <?= e($error) ?>
+            </div>
+        <?php endif; ?>
 
-                <div class="mb-3">
-                    <label for="clave" class="form-label">Contraseña</label>
-                    <input type="password" class="form-control" id="clave" name="clave" required minlength="6">
+        <form action="procesar_login.php" method="POST" class="needs-validation" novalidate>
+            <?= csrf_campo() ?>
+
+            <div class="mb-3">
+                <label for="correo" class="form-label required">Correo electrónico</label>
+                <input type="email" class="form-control" id="correo" name="correo"
+                       autocomplete="username" placeholder="nombre@correo.cl" required autofocus>
+                <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
+            </div>
+
+            <div class="mb-4">
+                <label for="clave" class="form-label required">Contraseña</label>
+                <div class="input-group has-validation">
+                    <input type="password" class="form-control" id="clave" name="clave"
+                           autocomplete="current-password" required minlength="6">
+                    <button type="button" class="btn btn-outline-secondary" data-mostrar-clave="#clave"
+                            aria-pressed="false" aria-label="Mostrar u ocultar la contraseña">Mostrar</button>
                     <div class="invalid-feedback">La contraseña debe tener al menos 6 caracteres.</div>
                 </div>
+            </div>
 
-                <button type="submit" class="btn btn-primary w-100">Ingresar</button>
-            </form>
-        </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">Ingresar</button>
+        </form>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="assets/js/validaciones.js"></script>
-</body>
-</html>
+<?php require __DIR__ . '/includes/pie.php'; ?>

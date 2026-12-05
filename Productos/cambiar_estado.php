@@ -15,6 +15,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// Protección CSRF: cada botón Desactivar/Reactivar del listado trae un token secreto.
+if (!csrf_validar()) {
+    $_SESSION['error_listado'] = MENSAJE_CSRF;
+    header('Location: listar.php');
+    exit;
+}
+
 $id = $_POST['id'] ?? null;
 
 if (!ctype_digit((string)$id)) {
@@ -27,7 +34,7 @@ $stmt->execute(['id' => $id]);
 $producto = $stmt->fetch();
 
 if (!$producto) {
-    $_SESSION['mensaje'] = 'El producto no existe.';
+    $_SESSION['error_listado'] = 'El producto no existe.';
     header('Location: listar.php');
     exit;
 }

@@ -14,6 +14,13 @@ if (!ctype_digit((string)$id)) {
     exit;
 }
 
+// Protección CSRF: el formulario de editar.php trae un token secreto de sesión.
+if (!csrf_validar()) {
+    $_SESSION['error_producto'] = MENSAJE_CSRF;
+    header('Location: editar.php?id=' . $id);
+    exit;
+}
+
 // Nota: código y nombre NO se reciben aquí a propósito. El caso solo
 // permite modificar precio, descripción, categoría y cantidades — así
 // que aunque alguien manipule el formulario a mano, este script

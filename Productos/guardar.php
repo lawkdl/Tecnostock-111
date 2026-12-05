@@ -7,6 +7,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// Protección CSRF: el formulario de nuevo.php trae un token secreto de sesión.
+if (!csrf_validar()) {
+    $_SESSION['error_producto'] = MENSAJE_CSRF;
+    header('Location: nuevo.php');
+    exit;
+}
+
 // --- Recolección y limpieza básica -----------------------------------
 $codigo       = trim($_POST['codigo'] ?? '');
 $nombre       = trim($_POST['nombre'] ?? '');
@@ -27,6 +34,12 @@ if ($codigo === '') {
 }
 if ($nombre === '') {
     $errores[] = 'El nombre es obligatorio.';
+}
+if (mb_strlen($codigo) > 50) {
+    $errores[] = 'El código no puede superar los 50 caracteres.';
+}
+if (mb_strlen($nombre) > 150) {
+    $errores[] = 'El nombre no puede superar los 150 caracteres.';
 }
 if (!is_numeric($precio) || (float)$precio < 0) {
     $errores[] = 'El precio debe ser un número mayor o igual a 0.';
