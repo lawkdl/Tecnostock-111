@@ -47,7 +47,7 @@ tecnostock/
 ├── assets/css/        estilos.css (estilos propios y variables de color)
 ├── assets/js/         validaciones.js, tema.js (modo oscuro), interfaz.js
 ├── database/          tecnostock.sql
-├── docs/              análisis de requerimientos, casos de prueba, guion del video
+├── docs/              análisis de requerimientos, casos de prueba y evidencias
 ├── index.php, login.php, procesar_login.php, logout.php, dashboard.php
 ```
 
@@ -74,4 +74,3 @@ Cuatro tablas relacionadas: `usuario`, `categoria`, `producto` y `movimiento`.
 
 - [Análisis y requerimientos](docs/analisis_requerimientos.md)
 - [Casos de prueba](docs/casos_de_prueba.md)
-- [Guion del video](docs/guion_video.md)
